@@ -5,13 +5,14 @@ The first product must be useful to a single visitor, without relying on a local
 - M01: frontend foundation, type checks, build smoke test and Pages deployment.
 - M02: source registry and permitted content discovery, real attributed links, refresh and failure states.
 - M03: automatically populated topic feeds.
-- M04: related-story clustering with provenance and deduplication.
-- M05: cross-source search.
-- M06: personalised feeds.
-- M07: human accounts, native posts, comments and votes.
-- M08: AI moderation, published rules, reasons, audit logs and human escalation.
-- M09: creator discovery.
-- M10: indexable useful pages, not bulk-generated SEO pages.
+- M04A: internal discussion pages and stable shareable URLs; temporary retained metadata index.
+- M04B: related-story clustering with provenance and deduplication.
+- M05: database and user authentication; migrate story IDs and durable discussion records.
+- M06: persistent threaded comments and voting.
+- M07: native user-created posts.
+- M08: AI moderation, published rules and human escalation.
+- M09: transparent moderation decisions and appeals.
+- M10: search, personalised feeds, creator discovery and useful indexable pages.
 - M11: measure retention, abuse and usability.
 - M12: evaluate federation.
 

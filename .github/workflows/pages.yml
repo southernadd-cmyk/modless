@@ -26,8 +26,11 @@ jobs:
           if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
       - run: npm run build
       - run: node --test tests/*.test.mjs
+      - name: Browser navigation tests
+        run: npm run test:browser
       - name: Fetch real source data
         env:
+          PRESERVE_ARCHIVE: ${{ github.event_name == 'pull_request' && '0' || '1' }}
           REQUIRE_FRESH: ${{ github.event_name == 'pull_request' && '1' || '0' }}
         run: node scripts/feed.mjs
       - name: Upload Pages artifact

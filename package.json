@@ -1,6 +1,6 @@
 {
   "name": "modless",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,7 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "check": "npm run build && node --test tests/*.test.mjs",
-    "feed:refresh": "node scripts/feed.mjs"
+    "feed:refresh": "node scripts/feed.mjs",
+    "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
     "react": "19.1.1",
@@ -21,6 +22,7 @@
     "@types/react": "19.1.12",
     "@types/react-dom": "19.1.9",
     "typescript": "5.9.3",
-    "vite": "7.2.2"
+    "vite": "7.2.2",
+    "playwright": "1.56.1"
   }
 }

@@ -2,6 +2,7 @@ import {writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 
 import {classify} from './topics.mjs';
+import {mergeArchive} from './archive.mjs';
 export const SOURCES = ["Hacker News","Wikipedia","GitHub Games","TVmaze","USGS","GOV.UK"];
 const HN = 'https://hacker-news.firebaseio.com/v0';
 const PREVIOUS = 'https://southernadd-cmyk.github.io/modless/feed.json';
@@ -35,17 +36,18 @@ export function validItem(item,source) {
   return item && item.source===source && typeof item.id==='string' && typeof item.title==='string' && item.title.length>0 && item.title.length<=500 && !!safeUrl(item.url) && (item.discussion===null||!!safeUrl(item.discussion)) && Number.isFinite(Date.parse(item.date)) && typeof item.category==='string' && (item.metric===null||Number.isSafeInteger(item.metric)&&item.metric>=0);
 }
 async function json(url) {
-  const res=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{'User-Agent':'Modless/0.3 (https://github.com/southernadd-cmyk/modless)','Accept':'application/json'},redirect:'error'});
+  const res=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{'User-Agent':'Modless/0.4 (https://github.com/southernadd-cmyk/modless)','Accept':'application/json'},redirect:'error'});
   if(!res.ok) throw new Error('HTTP '+res.status);
   return res.json();
 }
-async function hackerNews() {
+async function hackerNews(removed=new Set()) {
   const ids=await json(HN+'/topstories.json');
   if(!Array.isArray(ids))throw new Error('Invalid story list');
   const stories=[];
   for(let i=0;i<Math.min(ids.length,40);i+=10) {
     const batch=ids.slice(i,i+10).filter(id=>Number.isSafeInteger(id)&&id>0);
     const results=await Promise.allSettled(batch.map(id=>json(HN+'/item/'+id+'.json')));
+    for(const r of results)if(r.status==='fulfilled'&&(r.value?.dead||r.value?.deleted)&&Number.isSafeInteger(r.value.id))removed.add('hn:'+r.value.id);
     stories.push(...results.filter(r=>r.status==='fulfilled').map(r=>hnStory(r.value)).filter(Boolean));
   }
   if(stories.length<5)throw new Error('Too few valid HN stories');
@@ -123,9 +125,12 @@ async function tv(now){return list(await json('https://api.tvmaze.com/schedule?c
 async function earthquakes(){return list((await json('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson')).features,quakeStory,15);}
 async function government(){return list((await json('https://www.gov.uk/api/search.json?filter_content_store_document_type=news_story&order=-public_timestamp&fields=title,link,public_timestamp&count=20')).results,govStory,20);}
 async function main() {
-  const now=Date.now();
-  const [results,previous]=await Promise.all([Promise.allSettled([hackerNews(),wikipedia(now),games(now),tv(now),earthquakes(),government()]),json(PREVIOUS).catch(()=>null)]);
+  const now=Date.now(),removed=new Set();
+  const [results,previous]=await Promise.all([Promise.allSettled([hackerNews(removed),wikipedia(now),games(now),tv(now),earthquakes(),government()]),json(PREVIOUS).catch(()=>null)]);
+  if(process.env.PRESERVE_ARCHIVE==='1'&&(!previous||previous.version!==1||!Array.isArray(previous.items)||!Array.isArray(previous.sources)))throw new Error('Previous deployed feed unavailable; refusing to overwrite retained discussions');
   const snapshot=assemble(results,previous,now);
+  snapshot.items=snapshot.items.filter(i=>!removed.has(i.id));
+  snapshot.archive=mergeArchive(previous,snapshot,now,removed);
   console.log(JSON.stringify(snapshot.sources),snapshot.items.length+' items');
   if(process.env.REQUIRE_FRESH==='1'&&!snapshot.sources.some(s=>s.status==='fresh'))throw new Error('No fresh source available in integration check');
   if(process.env.REQUIRE_FRESH==='1'&&!snapshot.sources.slice(2).some(s=>s.status==='fresh'))throw new Error('No new M03 source available');
