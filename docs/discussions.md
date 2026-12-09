@@ -1,0 +1,7 @@
+# M04A discussion URLs
+
+The headline and Discuss on Modless link open a local page using ?discussion=<encoded source ID>. Query-string routing works on static Pages without a server rewrite. External source and discussion links are separate. Browser back, refresh, direct links and mobile navigation are covered by the browser smoke test.
+
+The current feed takes precedence over retained metadata. Each successful deployment reads its previously deployed feed, carries forward eligible metadata, and refreshes records seen in a successful source refresh. Retained metadata expires after 90 days since last successful observation or at the 10,000-item cap, whichever happens first. No original article/comment text, historical engagement metrics or local user data is stored. Explicit HN deletions observed during ingestion are excluded. Other source deletions and takedowns are not comprehensively monitored yet; a permanent store requires deletion handling and source-policy review. Do not advertise indefinite preservation. A production refresh fails closed if the previous feed cannot be retrieved or parsed, to avoid dropping the retained index. Manual recovery requires restoring the previous snapshot, not silently resetting it.
+
+M05 must move stable IDs into a database before user comments are accepted. M04A has no sign-in, local comment submission, moderation or votes. No fake engagement. Related coverage follows in M04B.
