@@ -2,7 +2,7 @@
 
 Human conversations. Artificial moderation.
 
-A discovery platform for attributed links and real discussions. M02 adds Hacker News and Wikipedia topic discovery; accounts, local voting, comments and AI moderation are not active.
+A discovery platform for attributed links and real discussions. M03 adds six topic communities and six source adapters; accounts, local voting, comments and AI moderation are not active.
 
 ## Development
 Node.js 22.12+.
