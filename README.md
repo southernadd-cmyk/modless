@@ -1,8 +1,8 @@
 # Modless
 
-**Human conversations. Artificial moderation.**
+Human conversations. Artificial moderation.
 
-Modless aims to make useful discussions discoverable across the web, even before a local community exists. Imported links must be attributed and permitted; votes, comments and users must never be fabricated.
+A discovery platform for attributed links and real discussions. M02 adds Hacker News and Wikipedia topic discovery; accounts, local voting, comments and AI moderation are not active.
 
 ## Development
 Node.js 22.12+.
@@ -10,8 +10,9 @@ Node.js 22.12+.
 npm install
 npm run dev
 npm run check
+npm run feed:refresh
+npm run preview
 ```
-GitHub Actions checks pull requests and deploys successful main builds to GitHub Pages. No API keys belong in the frontend. The initial dependency lockfile still needs to be generated and committed after a successful registry installation.
+The refresh command writes dist/feed.json after building. Development uses an empty source stub; production refreshes with GitHub Actions. Dependency lockfile still outstanding. No frontend secrets.
 
-## Status
-M01: static frontend foundation; no live feeds, accounts, voting, search or AI moderation yet. See [roadmap](docs/roadmap.md).
+[Roadmap](docs/roadmap.md) · [Source registry](docs/sources.md)

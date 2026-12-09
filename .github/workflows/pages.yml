@@ -4,9 +4,14 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: '13,43 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: modless-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,7 +24,12 @@ jobs:
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
-      - run: npm run check
+      - run: npm run build
+      - run: node --test tests/*.test.mjs
+      - name: Fetch real source data
+        env:
+          REQUIRE_FRESH: ${{ github.event_name == 'pull_request' && '1' || '0' }}
+        run: node scripts/feed.mjs
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
@@ -33,9 +43,6 @@ jobs:
     permissions:
       pages: write
       id-token: write
-    concurrency:
-      group: modless-pages
-      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
