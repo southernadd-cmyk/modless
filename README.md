@@ -1,7 +1,17 @@
 # Modless
 
-Human conversations. Artificial moderation.
+**Human conversations. Artificial moderation.**
 
-An experimental discussion platform with transparent AI-assisted community moderation and attributed external content discovery.
+Modless aims to make useful discussions discoverable across the web, even before a local community exists. Imported links must be attributed and permitted; votes, comments and users must never be fabricated.
 
-Development begins with M01: a tested static frontend and GitHub Pages deployment. No user accounts, live feeds, votes or automated moderation are active yet.
+## Development
+Node.js 22.12+.
+```sh
+npm install
+npm run dev
+npm run check
+```
+GitHub Actions checks pull requests and deploys successful main builds to GitHub Pages. No API keys belong in the frontend. The initial dependency lockfile still needs to be generated and committed after a successful registry installation.
+
+## Status
+M01: static frontend foundation; no live feeds, accounts, voting, search or AI moderation yet. See [roadmap](docs/roadmap.md).
